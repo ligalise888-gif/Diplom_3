@@ -15,10 +15,6 @@ class BasePage:
     def open_page(self, url):
         self.driver.get(url)
 
-    @allure.step('Получить текущий адрес страницы')
-    def get_current_url(self):
-        return self.driver.current_url
-
     @allure.step('Дождаться появления элемента')
     def wait_for_element(self, locator):
         return self.wait.until(EC.presence_of_element_located(locator))

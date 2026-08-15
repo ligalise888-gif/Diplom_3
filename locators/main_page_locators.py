@@ -4,13 +4,8 @@ from selenium.webdriver.common.by import By
 class MainPageLocators:
     CONSTRUCTOR_LINK = (By.XPATH, "//p[text()='Конструктор']")
     ORDER_FEED_LINK = (By.XPATH, "//p[text()='Лента Заказов']")
-    PERSONAL_ACCOUNT_LINK = (By.XPATH, "//a[@href='/account']")
 
     CONSTRUCTOR_HEADER = (By.XPATH, "//h1[text()='Соберите бургер']")
-
-    BUNS_TAB = (By.XPATH, "//span[text()='Булки']")
-    SAUCES_TAB = (By.XPATH, "//span[text()='Соусы']")
-    FILLINGS_TAB = (By.XPATH, "//span[text()='Начинки']")
 
     FIRST_INGREDIENT = (By.XPATH, "(//a[contains(@href, '/ingredient/')])[1]")
     FIRST_INGREDIENT_COUNTER = (By.XPATH, "(//a[contains(@href, '/ingredient/')])[1]//p[contains(@class, 'counter_counter__num')]")

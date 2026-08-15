@@ -19,10 +19,6 @@ class MainPage(BasePage):
     def click_order_feed(self):
         self.click_element(MainPageLocators.ORDER_FEED_LINK)
 
-    @allure.step('Нажать на «Личный кабинет»')
-    def click_personal_account(self):
-        self.click_element(MainPageLocators.PERSONAL_ACCOUNT_LINK)
-
     @allure.step('Проверить, что открыт конструктор бургера')
     def is_constructor_displayed(self):
         return self.is_element_visible(MainPageLocators.CONSTRUCTOR_HEADER)
