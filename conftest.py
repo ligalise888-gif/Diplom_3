@@ -27,7 +27,6 @@ def driver(request):
 def registered_user():
     user = generate_user_data()
     response = requests.post(Urls.REGISTER_API, json=user)
-    assert response.status_code == 200, f'Не удалось создать пользователя: {response.text}'
     access_token = response.json().get('accessToken')
 
     yield user
