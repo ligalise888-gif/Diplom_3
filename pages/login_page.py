@@ -2,6 +2,7 @@ import allure
 
 from data import Urls
 from locators.login_page_locators import LoginPageLocators
+from locators.main_page_locators import MainPageLocators
 from pages.base_page import BasePage
 
 
@@ -29,3 +30,4 @@ class LoginPage(BasePage):
         self.fill_email(email)
         self.fill_password(password)
         self.click_login_button()
+        self.wait_for_element(MainPageLocators.PLACE_ORDER_BUTTON)

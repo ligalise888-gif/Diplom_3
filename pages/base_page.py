@@ -1,4 +1,5 @@
 import allure
+from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.webdriver import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -8,11 +9,15 @@ class BasePage:
 
     def __init__(self, driver):
         self.driver = driver
-        self.wait = WebDriverWait(driver, 15)
+        self.wait = WebDriverWait(driver, 20)
 
     @allure.step('Открыть страницу {url}')
     def open_page(self, url):
         self.driver.get(url)
+
+    @allure.step('Получить текущий адрес страницы')
+    def get_current_url(self):
+        return self.driver.current_url
 
     @allure.step('Дождаться появления элемента')
     def wait_for_element(self, locator):
@@ -28,7 +33,11 @@ class BasePage:
 
     @allure.step('Кликнуть по элементу')
     def click_element(self, locator):
-        self.wait_for_clickable(locator).click()
+        element = self.wait_for_clickable(locator)
+        try:
+            element.click()
+        except ElementClickInterceptedException:
+            self.driver.execute_script('arguments[0].click();', element)
 
     @allure.step('Ввести текст в поле')
     def fill_field(self, locator, text):
@@ -44,35 +53,32 @@ class BasePage:
     def is_element_visible(self, locator):
         return self.wait.until(EC.visibility_of_element_located(locator)).is_displayed()
 
-    @allure.step('Дождаться изменения текста элемента')
-    def wait_for_text_change(self, locator, old_text):
-        self.wait.until(lambda d: d.find_element(*locator).text != old_text)
+    @allure.step('Дождаться, пока адрес страницы будет содержать {part}')
+    def wait_for_url_contains(self, part):
+        return self.wait.until(EC.url_contains(part))
 
     @allure.step('Перетащить элемент')
     def drag_and_drop(self, source, target):
         script = """
-        function createEvent(typeOfEvent) {
-            var event = document.createEvent("CustomEvent");
-            event.initCustomEvent(typeOfEvent, true, true, null);
-            event.dataTransfer = {
-                data: {},
-                setData: function (key, value) { this.data[key] = value; },
-                getData: function (key) { return this.data[key]; }
-            };
-            return event;
-        }
-        function dispatchEvent(element, event, transfer) {
-            if (transfer) { event.dataTransfer = transfer; }
-            if (element.dispatchEvent) { element.dispatchEvent(event); }
-            else if (element.fireEvent) { element.fireEvent("on" + event.type, event); }
-        }
         var source = arguments[0];
         var target = arguments[1];
-        var dragStart = createEvent('dragstart');
-        dispatchEvent(source, dragStart);
-        var drop = createEvent('drop');
-        dispatchEvent(target, drop, dragStart.dataTransfer);
-        var dragEnd = createEvent('dragend');
-        dispatchEvent(source, dragEnd, dragStart.dataTransfer);
+        var dataTransfer = new DataTransfer();
+        source.dispatchEvent(new DragEvent('dragstart', {bubbles: true, cancelable: true, dataTransfer: dataTransfer}));
+        target.dispatchEvent(new DragEvent('dragenter', {bubbles: true, cancelable: true, dataTransfer: dataTransfer}));
+        target.dispatchEvent(new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: dataTransfer}));
+        target.dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: dataTransfer}));
+        source.dispatchEvent(new DragEvent('dragend', {bubbles: true, cancelable: true, dataTransfer: dataTransfer}));
         """
         self.driver.execute_script(script, source, target)
+
+        actions = ActionChains(self.driver)
+        actions.scroll_to_element(source)
+        actions.move_to_element(source)
+        actions.click_and_hold()
+        actions.pause(1)
+        actions.move_to_element(target)
+        actions.pause(1)
+        actions.move_by_offset(0, 30)
+        actions.pause(1)
+        actions.release()
+        actions.perform()

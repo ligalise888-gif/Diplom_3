@@ -1,39 +1,51 @@
 import allure
 
-from data import Urls
+from locators.main_page_locators import MainPageLocators
 from locators.order_feed_locators import OrderFeedLocators
 from pages.base_page import BasePage
 
 
 class OrderFeedPage(BasePage):
 
-    @allure.step('Открыть страницу «Лента заказов»')
+    @allure.step('Перейти в раздел «Лента заказов»')
     def open_order_feed_page(self):
-        self.open_page(Urls.ORDER_FEED_PAGE)
+        self.click_element(MainPageLocators.ORDER_FEED_LINK)
+        self.wait_for_feed_loaded()
 
-    @allure.step('Получить значение счётчика «Выполнено за всё время»')
+    @allure.step('Дождаться загрузки ленты заказов')
+    def wait_for_feed_loaded(self):
+        self.is_element_visible(OrderFeedLocators.ORDER_FEED_HEADER)
+        self.is_element_visible(OrderFeedLocators.TOTAL_COUNTER)
+
+    @allure.step('Получить значение счётчика «Выполнено за все время»')
     def get_total_counter(self):
-        return self.get_element_text(OrderFeedLocators.TOTAL_COUNTER)
+        return int(self.get_element_text(OrderFeedLocators.TOTAL_COUNTER))
 
     @allure.step('Получить значение счётчика «Выполнено за сегодня»')
     def get_today_counter(self):
-        return self.get_element_text(OrderFeedLocators.TODAY_COUNTER)
+        return int(self.get_element_text(OrderFeedLocators.TODAY_COUNTER))
 
-    @allure.step('Дождаться изменения счётчика «Выполнено за всё время»')
-    def wait_for_total_counter_change(self, old_value):
-        self.wait_for_text_change(OrderFeedLocators.TOTAL_COUNTER, old_value)
+    @allure.step('Дождаться увеличения счётчика «Выполнено за все время»')
+    def wait_for_total_counter_increase(self, old_value):
+        self.wait.until(lambda d: self.get_total_counter() > old_value)
+        return self.get_total_counter()
 
-    @allure.step('Дождаться изменения счётчика «Выполнено за сегодня»')
-    def wait_for_today_counter_change(self, old_value):
-        self.wait_for_text_change(OrderFeedLocators.TODAY_COUNTER, old_value)
+    @allure.step('Дождаться увеличения счётчика «Выполнено за сегодня»')
+    def wait_for_today_counter_increase(self, old_value):
+        self.wait.until(lambda d: self.get_today_counter() > old_value)
+        return self.get_today_counter()
 
     @allure.step('Получить список номеров заказов в разделе «В работе»')
     def get_orders_in_progress(self):
         elements = self.driver.find_elements(*OrderFeedLocators.ORDER_IN_PROGRESS)
-        return [element.text for element in elements]
+        return [self.normalize_order_number(element.text) for element in elements]
 
     @allure.step('Проверить, что номер заказа появился в разделе «В работе»')
     def is_order_in_progress(self, order_number):
         return self.wait.until(
-            lambda d: any(order_number in text for text in self.get_orders_in_progress())
+            lambda d: self.normalize_order_number(order_number) in self.get_orders_in_progress()
         )
+
+    @staticmethod
+    def normalize_order_number(number):
+        return str(number).replace('#', '').strip().lstrip('0')

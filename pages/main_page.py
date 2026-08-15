@@ -38,11 +38,11 @@ class MainPage(BasePage):
     @allure.step('Закрыть окно с деталями ингредиента')
     def close_ingredient_modal(self):
         self.click_element(MainPageLocators.MODAL_CLOSE_BUTTON)
-        self.wait_for_invisibility(MainPageLocators.INGREDIENT_MODAL)
+        self.wait_for_invisibility(MainPageLocators.OPENED_MODAL)
 
     @allure.step('Проверить, что окно с деталями ингредиента закрыто')
     def is_ingredient_modal_closed(self):
-        return self.wait_for_invisibility(MainPageLocators.INGREDIENT_MODAL)
+        return self.wait_for_invisibility(MainPageLocators.OPENED_MODAL)
 
     @allure.step('Получить значение счётчика первого ингредиента')
     def get_first_ingredient_counter(self):
@@ -60,4 +60,10 @@ class MainPage(BasePage):
 
     @allure.step('Получить номер оформленного заказа')
     def get_order_number(self):
+        self.wait.until(lambda d: d.find_element(*MainPageLocators.ORDER_NUMBER).text != '9999')
         return self.get_element_text(MainPageLocators.ORDER_NUMBER)
+
+    @allure.step('Закрыть окно с номером заказа')
+    def close_order_modal(self):
+        self.click_element(MainPageLocators.MODAL_CLOSE_BUTTON)
+        self.wait_for_invisibility(MainPageLocators.OPENED_MODAL)

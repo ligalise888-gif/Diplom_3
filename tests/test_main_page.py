@@ -20,7 +20,7 @@ class TestMainPage:
         page.open_main_page()
         page.click_order_feed()
 
-        assert '/feed' in driver.current_url
+        assert page.wait_for_url_contains('/feed')
 
     @allure.title('Появление всплывающего окна с деталями ингредиента')
     def test_click_ingredient_opens_details_modal(self, driver):
